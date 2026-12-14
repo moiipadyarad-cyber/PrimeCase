@@ -1,0 +1,8 @@
+name: PrimeCase
+version: 1.0.0
+main: ru.primex.primecase.PrimeCase
+api-version: '1.21'
+commands:
+  pcase:
+    description: Управление кейсами PrimeCase
+    usage: /pcase <create|remove|give|reload>
