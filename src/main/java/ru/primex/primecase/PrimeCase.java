@@ -107,6 +107,12 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
         ItemStack item = new ItemStack(Material.valueOf(matName), amount);
         ItemMeta meta = item.getItemMeta();
         meta.displayName(color(getConfig().getString("cases." + caseId + ".key-name", "&bКлюч")));
+
+        int modelData = getConfig().getInt("cases." + caseId + ".key-model-data", 0);
+        if (modelData > 0) {
+            meta.setCustomModelData(modelData);
+        }
+
         List<Component> lore = new ArrayList<>();
         for (String line : getConfig().getStringList("cases." + caseId + ".key-lore")) {
             lore.add(color(line));
@@ -127,7 +133,6 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
         head.setItemMeta(meta);
         return head;
     }
-
     @EventHandler
     public void onArmorStandInteract(PlayerInteractEntityEvent e) {
         if (e.getRightClicked() instanceof ArmorStand stand && stand.getScoreboardTags().contains("primecase_anim")) {
@@ -164,18 +169,19 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
 
     private void startAnimation(Player p, Location center, String locKey, String caseId) {
         float yaw = p.getLocation().getYaw();
-        double rad = Math.toRadians(yaw);
-        double rightX = Math.cos(rad);
-        double rightZ = Math.sin(rad);
-        float facePlayerYaw = yaw + 180f;
+        int cardinal = Math.round(yaw / 90f) & 3;
+        double rightX = (cardinal == 0) ? -1 : (cardinal == 2) ? 1 : 0;
+        double rightZ = (cardinal == 1) ? -1 : (cardinal == 3) ? 1 : 0;
+        float fixedYaw = cardinal * 90f + 180f;
 
         List<ArmorStand> heads = new ArrayList<>();
         Location[] slotLocs = new Location[5];
 
         for (int i = 0; i < 5; i++) {
-            double offset = (i - 2) * 0.95;
-            Location l = center.clone().add(rightX * offset, 0.4, rightZ * offset);
-            l.setYaw(facePlayerYaw);
+            double offset = (i - 2) * 1.1;
+            double archY = (i == 2) ? 0.35 : 0.2;
+            Location l = center.clone().add(rightX * offset, archY, rightZ * offset);
+            l.setYaw(fixedYaw);
             slotLocs[i] = l;
 
             String rarityKey = rarityOrder.get(i);
@@ -193,19 +199,20 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
             heads.add(as);
         }
 
-        ArmorStand arrow = (ArmorStand) center.getWorld().spawnEntity(slotLocs[0].clone().add(0, 1.35, 0), EntityType.ARMOR_STAND);
-        arrow.setInvisible(true);
-        arrow.setGravity(false);
-        arrow.setMarker(true);
-        arrow.addScoreboardTag("primecase_anim");
-        arrow.customName(color("&e&l⬇ &f&lВЫБОР &e&l⬇"));
-        arrow.setCustomNameVisible(true);
+        ArmorStand pointer = (ArmorStand) center.getWorld().spawnEntity(slotLocs[0].clone().add(0, 1.15, 0), EntityType.ARMOR_STAND);
+        pointer.setInvisible(true);
+        pointer.setGravity(false);
+        pointer.setMarker(true);
+        pointer.setSmall(true);
+        pointer.addScoreboardTag("primecase_anim");
+        pointer.getEquipment().setHelmet(new ItemStack(Material.PRISMARINE_SHARD));
 
         int winnerIndex = pickRarityIndex(caseId);
 
         new BukkitRunnable() {
             int step = 0;
             int current = 0;
+            int dir = 1;
             int delayCounter = 0;
             int currentDelay = 2;
 
@@ -214,17 +221,20 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
                 if (delayCounter++ < currentDelay) return;
                 delayCounter = 0;
 
-                if (step > 18) currentDelay = 4;
-                if (step > 26) currentDelay = 7;
+                if (step > 16) currentDelay = 4;
+                if (step > 24) currentDelay = 7;
 
-                current = (current + 1) % 5;
-                arrow.teleport(slotLocs[current].clone().add(0, 1.35, 0));
-                center.getWorld().playSound(center, Sound.BLOCK_NOTE_BLOCK_HAT, 1f, 1.4f);
+                current += dir;
+                if (current >= 4) { current = 4; dir = -1; }
+                if (current <= 0) { current = 0; dir = 1; }
+
+                pointer.teleport(slotLocs[current].clone().add(0, 1.15, 0));
+                center.getWorld().playSound(center, Sound.BLOCK_NOTE_BLOCK_HAT, 1f, 1.5f);
                 step++;
 
-                if (step >= 32 && current == winnerIndex) {
+                if (step >= 30 && current == winnerIndex) {
                     this.cancel();
-                    finishAnimation(p, center, locKey, caseId, rarityOrder.get(winnerIndex), heads, arrow);
+                    finishAnimation(p, center, locKey, caseId, rarityOrder.get(winnerIndex), winnerIndex, heads, pointer);
                 }
             }
         }.runTaskTimer(this, 5L, 1L);
@@ -246,10 +256,17 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
         return 0;
     }
 
-    private void finishAnimation(Player p, Location center, String locKey, String caseId, String rarityKey, List<ArmorStand> heads, ArmorStand arrow) {
-        arrow.customName(color("&a&l✔ ВЫПАЛО ✔"));
-        center.getWorld().playSound(center, Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
+    private void finishAnimation(Player p, Location center, String locKey, String caseId, String rarityKey, int winnerIndex, List<ArmorStand> heads, ArmorStand pointer) {
+        for (int i = 0; i < heads.size(); i++) {
+            if (i == winnerIndex) {
+                heads.get(i).teleport(heads.get(i).getLocation().add(0, 0.45, 0));
+            } else {
+                heads.get(i).remove();
+            }
+        }
+        pointer.remove();
 
+        center.getWorld().playSound(center, Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
         Firework fw = (Firework) center.getWorld().spawnEntity(center.clone().add(0, 1.5, 0), EntityType.FIREWORK_ROCKET);
         FireworkMeta fm = fw.getFireworkMeta();
         fm.addEffect(FireworkEffect.builder().withColor(Color.AQUA, Color.WHITE).with(FireworkEffect.Type.BALL).build());
@@ -270,9 +287,8 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
         }
 
         Bukkit.getScheduler().runTaskLater(this, () -> {
-            heads.forEach(ArmorStand::remove);
-            arrow.remove();
+            heads.get(winnerIndex).remove();
             activeCases.remove(locKey);
-        }, 50L);
+        }, 45L);
     }
 }
