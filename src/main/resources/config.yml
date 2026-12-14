@@ -1,6 +1,7 @@
 cases:
   default:
     key-material: TRIPWIRE_HOOK
+    key-model-data: 1001
     key-name: "&b&lКлюч от Обычного кейса"
     key-lore:
       - ""
@@ -82,6 +83,7 @@ cases:
 
   unique:
     key-material: TRIAL_KEY
+    key-model-data: 1002
     key-name: "&6&lКлюч от Уникального кейса"
     key-lore:
       - ""
