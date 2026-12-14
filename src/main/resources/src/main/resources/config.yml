@@ -1,0 +1,149 @@
+cases:
+  default:
+    key-material: TRIPWIRE_HOOK
+    key-name: "&b&lКлюч от Обычного кейса"
+    key-lore:
+      - ""
+      - "&7Внутри: &fресурсы для выживания,"
+      - "&fруды, зелья и расходники."
+      - ""
+      - "&b▸ Нажмите ПКМ &7по блоку кейса"
+    rarities:
+      common:
+        name: "&f&lОбычная"
+        chance: 45
+        head-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDVjNmRjMmJiZjUxYzM2Y2ZjNzcxNDU4NWE2YTU2ODNlZjJiMTRkNDdkOGZmNzE0NjU0YTg5M2Y1ZGE2MjIifX19"
+        rewards:
+          - name: "&f32 Жареной говядины"
+            commands:
+              - "give %player% cooked_beef 32"
+          - name: "&f64 Дубовых брёвен"
+            commands:
+              - "give %player% oak_log 64"
+          - name: "&732 Железных слитка"
+            commands:
+              - "give %player% iron_ingot 32"
+      rare:
+        name: "&b&lРедкая"
+        chance: 28
+        head-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTZjYzQ4NmMyYmUxY2I5ZGZjYjhlN2I4Y2M0MzIzN2M2YzY2Y2M2YzY2Y2M2YzY2Y2M2YzY2Y2M2In19fQ=="
+        rewards:
+          - name: "&624 Золотых слитка"
+            commands:
+              - "give %player% gold_ingot 24"
+          - name: "&b16 Жемчугов Эндера"
+            commands:
+              - "give %player% ender_pearl 16"
+          - name: "&a32 Пузырька опыта"
+            commands:
+              - "give %player% experience_bottle 32"
+      epic:
+        name: "&d&lЭпическая"
+        chance: 16
+        head-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjM5ZjU3MzI2ZTM0YzE1YjFhZmRhZGY4OWI5ODIzZGVhYWE2NDIwZjc3OGYyYWI4ZmUwYzQ3NzQ2YTdlYzYifX19"
+        rewards:
+          - name: "&b16 Алмазов"
+            commands:
+              - "give %player% diamond 16"
+          - name: "&e8 Золотых яблок"
+            commands:
+              - "give %player% golden_apple 8"
+          - name: "&c32 Динамита (TNT)"
+            commands:
+              - "give %player% tnt 32"
+      legendary:
+        name: "&6&lЛегендарная"
+        chance: 8
+        head-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzZjMGQwNDU5YzY3ZjJiZTgyZmJlNTQwNmFiOGQxMzc4ZGExZjI4ZjdhM2Y4MmYxZGZjNDc2MTVhOTU1YTcifX19"
+        rewards:
+          - name: "&d2 Древних обломка"
+            commands:
+              - "give %player% ancient_debris 2"
+          - name: "&6Тотем бессмертия"
+            commands:
+              - "give %player% totem_of_undying 1"
+          - name: "&d2 Зачарованных золотых яблока"
+            commands:
+              - "give %player% enchanted_golden_apple 2"
+      mythic:
+        name: "&c&lМифическая"
+        chance: 3
+        head-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvM2I1ZTI2Y2Q3YmI4YjI2Y2E2YjI2Y2E2YjI2Y2E2YjI2Y2E2YjI2Y2E2YjI2Y2E2YjI2Y2E2In19fQ=="
+        rewards:
+          - name: "&c1 Незеритовый слиток"
+            commands:
+              - "give %player% netherite_ingot 1"
+          - name: "&dЗвезда Незера"
+            commands:
+              - "give %player% nether_star 1"
+          - name: "&6Маяк"
+            commands:
+              - "give %player% beacon 1"
+
+  unique:
+    key-material: TRIAL_KEY
+    key-name: "&6&lКлюч от Уникального кейса"
+    key-lore:
+      - ""
+      - "&7Внутри: &eзачарованная броня,"
+      - "&eмощное оружие и инструменты."
+      - ""
+      - "&6▸ Нажмите ПКМ &7по блоку кейса"
+    rarities:
+      common:
+        name: "&f&lОбычная"
+        chance: 45
+        head-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDVjNmRjMmJiZjUxYzM2Y2ZjNzcxNDU4NWE2YTU2ODNlZjJiMTRkNDdkOGZmNzE0NjU0YTg5M2Y1ZGE2MjIifX19"
+        rewards:
+          - name: "&fЖелезный меч &7(Острота III)"
+            commands:
+              - "give %player% iron_sword[enchantments={levels:{sharpness:3}}] 1"
+          - name: "&fЖелезная кирка &7(Эффективность III, Прочность II)"
+            commands:
+              - "give %player% iron_pickaxe[enchantments={levels:{efficiency:3,unbreaking:2}}] 1"
+      rare:
+        name: "&b&lРедкая"
+        chance: 28
+        head-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTZjYzQ4NmMyYmUxY2I5ZGZjYjhlN2I4Y2M0MzIzN2M2YzY2Y2M2YzY2Y2M2YzY2Y2M2YzY2Y2M2In19fQ=="
+        rewards:
+          - name: "&bАлмазный нагрудник &7(Защита III)"
+            commands:
+              - "give %player% diamond_chestplate[enchantments={levels:{protection:3,unbreaking:2}}] 1"
+          - name: "&bАлмазный меч &7(Острота IV, Заговор огня I)"
+            commands:
+              - "give %player% diamond_sword[enchantments={levels:{sharpness:4,fire_aspect:1}}] 1"
+      epic:
+        name: "&d&lЭпическая"
+        chance: 16
+        head-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjM5ZjU3MzI2ZTM0YzE1YjFhZmRhZGY4OWI5ODIzZGVhYWE2NDIwZjc3OGYyYWI4ZmUwYzQ3NzQ2YTdlYzYifX19"
+        rewards:
+          - name: "&dАлмазная кирка &7(Эффективность V, Удача III, Починка)"
+            commands:
+              - "give %player% diamond_pickaxe[enchantments={levels:{efficiency:5,fortune:3,unbreaking:3,mending:1}}] 1"
+          - name: "&dЛук &7(Сила V, Бесконечность, Горящая стрела)"
+            commands:
+              - "give %player% bow[enchantments={levels:{power:5,infinity:1,flame:1,unbreaking:3}}] 1"
+      legendary:
+        name: "&6&lЛегендарная"
+        chance: 8
+        head-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzZjMGQwNDU5YzY3ZjJiZTgyZmJlNTQwNmFiOGQxMzc4ZGExZjI4ZjdhM2Y4MmYxZGZjNDc2MTVhOTU1YTcifX19"
+        rewards:
+          - name: "&6Незеритовый нагрудник &7(Защита IV, Прочность III, Починка)"
+            commands:
+              - "give %player% netherite_chestplate[enchantments={levels:{protection:4,unbreaking:3,mending:1}}] 1"
+          - name: "&6Незеритовый меч &7(Острота V, Заговор огня II, Починка)"
+            commands:
+              - "give %player% netherite_sword[enchantments={levels:{sharpness:5,fire_aspect:2,unbreaking:3,mending:1}}] 1"
+      mythic:
+        name: "&c&lМифическая"
+        chance: 3
+        head-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvM2I1ZTI2Y2Q3YmI4YjI2Y2E2YjI2Y2E2YjI2Y2E2YjI2Y2E2YjI2Y2E2YjI2Y2E2YjI2Y2E2In19fQ=="
+        rewards:
+          - name: "&cБулава &7(Плотность V, Порыв ветра II, Починка)"
+            commands:
+              - "give %player% mace[enchantments={levels:{density:5,wind_burst:2,unbreaking:3,mending:1}}] 1"
+          - name: "&cНезеритовая кирка &7(Эффективность VI, Удача IV, Прочность IV, Починка)"
+            commands:
+              - "give %player% netherite_pickaxe[enchantments={levels:{efficiency:6,fortune:4,unbreaking:4,mending:1}}] 1"
+
+locations: {}
