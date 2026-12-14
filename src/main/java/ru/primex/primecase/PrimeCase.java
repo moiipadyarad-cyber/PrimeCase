@@ -7,10 +7,7 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.command.*;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Firework;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -23,6 +20,9 @@ import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Transformation;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -133,6 +133,22 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
         head.setItemMeta(meta);
         return head;
     }
+
+    private TextDisplay spawnLabel(Location loc, Component text, float scale) {
+        TextDisplay td = (TextDisplay) loc.getWorld().spawnEntity(loc, EntityType.TEXT_DISPLAY);
+        td.text(text);
+        td.setBillboard(Display.Billboard.CENTER);
+        td.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+        td.setShadowed(true);
+        td.setTransformation(new Transformation(
+                new Vector3f(0, 0, 0),
+                new AxisAngle4f(0, 0, 0, 1),
+                new Vector3f(scale, scale, scale),
+                new AxisAngle4f(0, 0, 0, 1)
+        ));
+        return td;
+    }
+
     @EventHandler
     public void onArmorStandInteract(PlayerInteractEntityEvent e) {
         if (e.getRightClicked() instanceof ArmorStand stand && stand.getScoreboardTags().contains("primecase_anim")) {
@@ -170,42 +186,44 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
     private void startAnimation(Player p, Location center, String locKey, String caseId) {
         float yaw = p.getLocation().getYaw();
         int cardinal = Math.round(yaw / 90f) & 3;
+        // cardinal: 0 = Юг (+Z), 1 = Запад (-X), 2 = Север (-Z), 3 = Восток (+X)
         double rightX = (cardinal == 0) ? -1 : (cardinal == 2) ? 1 : 0;
         double rightZ = (cardinal == 1) ? -1 : (cardinal == 3) ? 1 : 0;
-        float fixedYaw = cardinal * 90f + 180f;
+        float facePlayerYaw = (cardinal * 90f) + 180f;
 
         List<ArmorStand> heads = new ArrayList<>();
-        Location[] slotLocs = new Location[5];
+        List<TextDisplay> labels = new ArrayList<>();
+        Location[] headTopLocs = new Location[5];
 
         for (int i = 0; i < 5; i++) {
-            double offset = (i - 2) * 1.1;
-            double archY = (i == 2) ? 0.35 : 0.2;
-            Location l = center.clone().add(rightX * offset, archY, rightZ * offset);
-            l.setYaw(fixedYaw);
-            slotLocs[i] = l;
+            double offset = (i - 2) * 1.05;
+            double archY = (i == 2) ? -0.35 : -0.5;
+            Location standLoc = center.clone().add(rightX * offset, archY, rightZ * offset);
+            standLoc.setYaw(facePlayerYaw);
 
             String rarityKey = rarityOrder.get(i);
             String rName = getConfig().getString("cases." + caseId + ".rarities." + rarityKey + ".name", rarityKey);
             String tex = getConfig().getString("cases." + caseId + ".rarities." + rarityKey + ".head-texture", "");
 
-            ArmorStand as = (ArmorStand) center.getWorld().spawnEntity(l, EntityType.ARMOR_STAND);
+            ArmorStand as = (ArmorStand) center.getWorld().spawnEntity(standLoc, EntityType.ARMOR_STAND);
             as.setInvisible(true);
             as.setGravity(false);
             as.setMarker(true);
             as.addScoreboardTag("primecase_anim");
-            as.customName(color(rName));
-            as.setCustomNameVisible(true);
             as.getEquipment().setHelmet(createHead(tex));
             heads.add(as);
+
+            // Реальная координата макушки головы (у стойки она на +1.95 выше ног)
+            Location top = standLoc.clone().add(0, 1.95, 0);
+            headTopLocs[i] = top;
+
+            // Аккуратная маленькая надпись строго НАД головой
+            TextDisplay label = spawnLabel(top.clone().add(0, 0.18, 0), color(rName), 0.65f);
+            labels.add(label);
         }
 
-        ArmorStand pointer = (ArmorStand) center.getWorld().spawnEntity(slotLocs[0].clone().add(0, 1.15, 0), EntityType.ARMOR_STAND);
-        pointer.setInvisible(true);
-        pointer.setGravity(false);
-        pointer.setMarker(true);
-        pointer.setSmall(true);
-        pointer.addScoreboardTag("primecase_anim");
-        pointer.getEquipment().setHelmet(new ItemStack(Material.PRISMARINE_SHARD));
+        // Указатель-стрелка строго НАД надписями
+        TextDisplay pointer = spawnLabel(headTopLocs[0].clone().add(0, 0.45, 0), color("&b&l▼"), 0.95f);
 
         int winnerIndex = pickRarityIndex(caseId);
 
@@ -228,13 +246,14 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
                 if (current >= 4) { current = 4; dir = -1; }
                 if (current <= 0) { current = 0; dir = 1; }
 
-                pointer.teleport(slotLocs[current].clone().add(0, 1.15, 0));
+                pointer.teleport(headTopLocs[current].clone().add(0, 0.45, 0));
                 center.getWorld().playSound(center, Sound.BLOCK_NOTE_BLOCK_HAT, 1f, 1.5f);
                 step++;
 
                 if (step >= 30 && current == winnerIndex) {
                     this.cancel();
-                    finishAnimation(p, center, locKey, caseId, rarityOrder.get(winnerIndex), winnerIndex, heads, pointer);
+                    pointer.teleport(headTopLocs[winnerIndex].clone().add(0, 0.45, 0));
+                    finishAnimation(p, center, locKey, caseId, rarityOrder.get(winnerIndex), winnerIndex, heads, labels, pointer);
                 }
             }
         }.runTaskTimer(this, 5L, 1L);
@@ -256,12 +275,16 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
         return 0;
     }
 
-    private void finishAnimation(Player p, Location center, String locKey, String caseId, String rarityKey, int winnerIndex, List<ArmorStand> heads, ArmorStand pointer) {
+    private void finishAnimation(Player p, Location center, String locKey, String caseId, String rarityKey, int winnerIndex, List<ArmorStand> heads, List<TextDisplay> labels, TextDisplay pointer) {
+        pointer.text(color("&a&l▼"));
+
         for (int i = 0; i < heads.size(); i++) {
             if (i == winnerIndex) {
-                heads.get(i).teleport(heads.get(i).getLocation().add(0, 0.45, 0));
+                heads.get(i).teleport(heads.get(i).getLocation().add(0, 0.4, 0));
+                labels.get(i).teleport(labels.get(i).getLocation().add(0, 0.4, 0));
             } else {
                 heads.get(i).remove();
+                labels.get(i).remove();
             }
         }
         pointer.remove();
@@ -288,6 +311,7 @@ public class PrimeCase extends JavaPlugin implements CommandExecutor, Listener {
 
         Bukkit.getScheduler().runTaskLater(this, () -> {
             heads.get(winnerIndex).remove();
+            labels.get(winnerIndex).remove();
             activeCases.remove(locKey);
         }, 45L);
     }
